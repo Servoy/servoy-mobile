@@ -47,9 +47,6 @@ servoy-mobile/
 │       ├── MobileClient.gwt.xml         Dev module (entry point, DEBUG logging)
 │       ├── MobileClientDeploy.gwt.xml   Deploy module (xsiframe linker, prod)
 │       └── client/            All client Java source (compiled to JS)
-└── servoy_mobile_jsunit/       JSUnit test client module (packaging: war)
-    └── src/main/java/com/servoy/mobile/test/
-        └── MobileTestClient.gwt.xml
 ```
 
 Base package: **`com.servoy.mobile`**. Most code lives under `com.servoy.mobile.client`.
@@ -156,14 +153,6 @@ mvn -B -Pgwttest test -pl servoy_mobile
 - Both profiles pass `--add-opens java.base/java.lang=ALL-UNNAMED` to the GWT test JVM (needed on JDK 17+).
 - First run compiles the test module to JS (about a minute), later runs are faster. HtmlUnit is not a real browser.
 
-#### JSUnit (solution tests)
-
-The `servoy_mobile_jsunit` module is a separate
-GWT app (`MobileTestClient`) that runs **Servoy solution unit tests inside the compiled
-mobile client**, coordinating via GWT-RPC (`ITestSuiteController`). Generated test code is
-injected via `testSuite_generatedCodeLocation.js` by the Servoy test-war exporter. Jenkins
-collects `**/target/surefire-reports/*.xml`.
-
 ## Architecture: how the mechanisms actually work
 
 Three interop technologies are used side by side — match the one already used in the area
@@ -269,13 +258,12 @@ servoy-eclipse/com.servoy.eclipse.model.exporter.mobile
       └── resources/
           ├── solution.js            Scripting template (expands to _ServoyInit_)
           ├── servoy_mobile.war      ← this project's GWT client, bundled in at build time
-          └── servoy_mobile_jsunit.war ← the JSUnit GWT client, bundled in at build time
 ```
 
 It is an OSGi/Tycho `eclipse-plugin` (bundle `com.servoy.eclipse.model.exporter.mobile`)
 that depends on `servoy_base`, `servoy_shared`, `com.servoy.eclipse.model`, `servoy_ngclient`,
 and `sablo`. Its `pom.xml` uses `maven-dependency-plugin` to copy the
-`com.servoy:servoy_mobile:war` and `com.servoy:servoy_mobile_jsunit:war` artifacts (the GWT
+`com.servoy:servoy_mobile:war` artifact (the GWT
 output of *this* repo) into its `resources/` folder (git-ignored there). This is the coupling
 point: the exporter bakes our compiled GWT WAR into the final deployable WAR.
 
