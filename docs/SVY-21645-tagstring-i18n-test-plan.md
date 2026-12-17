@@ -10,7 +10,7 @@ with a stubbed i18n provider built from an in-memory `Solution`:
 
 ```bash
 mvn -B install                             # Jenkins / normal build: runs in the `test` phase
-mvn -B -Pgwttest test -pl servoy_mobile    # local, from repo root (needs sibling servoy-client checkout)
+mvn -B -Pgwttest test -pl :servoy_mobile    # local, from repo root (needs sibling servoy-client checkout)
 ```
 
 It covers, at converter level: AC2/AC3 (translation of a leading `i18n:`), AC5 (unknown key gives
@@ -105,9 +105,11 @@ The checks that are fully covered by the unit tests (AC5 to AC7) only need a qui
 - **Expect:** no exception, and the translated text is sent to the client.
 - Also set a service model property typed `tagstring` to `'i18n:test.other'` from the service script
   (`scope.model.<prop> = 'i18n:test.other'`). It goes through `ServiceScriptScope.convertForWire`, which
-  gives the registered converter of the property type a chance before returning a primitive value.
-  Check that a primitive service property of a type without a converter (plain string, number, boolean)
-  is still sent unchanged.
+  gives the registered converter of the property type a chance before returning a primitive value
+  (`MobileClient.convertValueForType`). Whatever the converter returns is sent, also null: a converter
+  decides that. Check that a primitive service property of a type without a converter (plain string,
+  number, boolean) is still sent unchanged.
+- This JSNI wiring in `ServiceScriptScope` is not covered by the GWTTestCase tests.
 - **Expect:** the translated text is sent to the Angular client. This path is not covered by the
   GWTTestCase tests (it is JSNI), so check it manually.
 
