@@ -6,7 +6,8 @@ NOT the Servoy Developer IDE.
 
 ## SDD variant
 
-This repo uses the **sdd-java-plain** shared skill (plain-Java / standard-Maven). Dependencies
+This repo uses the **sdd-java-plain-next** shared skill (plain-Java / standard-Maven, current Java test
+rules, with the GWT exceptions under Testing). Dependencies
 live in `pom.xml`, there is no OSGi MANIFEST / target platform, and the build is plain Maven.
 
 ## Technology stack
@@ -67,6 +68,12 @@ combine them.
   point does not boot). They run in HtmlUnit via `gwt-maven-plugin:test`, not plain surefire. Mockito and JUnit 5
   do not work for GWT-compiled code: stub collaborators by subclassing (see `TagStringConvertorTest`). This
   overrides the JUnit 5 + Mockito defaults of the shared test-gen phase.
+- **Selection by name is the GWT exception.** `gwt-maven-plugin:test` selects the test classes by file name
+  (`<includes>**/*Test.java</includes>`) and runs every class it selects as a `GWTTestCase`; JUnit 3 tests carry no
+  annotation to select them by. So here a test class must be named `*Test.java` (the Jupiter rule "selection by
+  annotation, not by name" of the shared test phases does not apply), and a helper class must not be.
+- **No reflection.** GWT-compiled code has no reflection at all: reach a member through the public API, or make
+  it package-private (visibility only, with a short comment) and call it from the test in the same package.
 - Only code that compiles under GWT can be tested this way; keep tests within the GWT JRE emulation subset too.
 - GWT JSUnit tests (Servoy solution tests inside the compiled client) live in `servoy_mobile_jsunit`.
 - See `AGENTS.md` "Running tests" for commands and caveats.
