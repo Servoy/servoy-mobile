@@ -144,7 +144,7 @@ so the app entry point does not boot inside the tests. Name new tests `*Test.jav
 mvn -B install
 
 # Local run against the sibling ../servoy-client checkout (no servoy_base sources artifact needed):
-mvn -B -Pgwttest test -pl servoy_mobile
+mvn -B -Pgwttest test -pl :servoy_mobile
 ```
 
 - The default `not_dev` profile (used by Jenkins, `goals=install`) runs them: it adds test-scope JUnit 4.13.2,
@@ -364,7 +364,7 @@ JS-unit stack traces map back to solution methods.
    pure-Java changes can still fail GWT compilation due to unsupported JRE features. Do not
    rely on Eclipse's m2e to run this (see the build dependency note above).
 5. Add or extend a `GWTTestCase` unit test for converter logic (see "Running tests") and run it with
-   `mvn -B -Pgwttest test -pl servoy_mobile`.
+   `mvn -B -Pgwttest test -pl :servoy_mobile`.
 
 ## Working inside the Eclipse workspace
 
