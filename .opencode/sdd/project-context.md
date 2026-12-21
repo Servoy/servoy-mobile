@@ -6,7 +6,7 @@ NOT the Servoy Developer IDE.
 
 ## SDD variant
 
-This repo uses the **sdd-java-plain-next** shared skill (plain-Java / standard-Maven, current Java test
+This repo uses the **sdd-java-plain** shared skill (plain-Java / standard-Maven, current Java test
 rules, with the GWT exceptions under Testing). Dependencies
 live in `pom.xml`, there is no OSGi MANIFEST / target platform, and the build is plain Maven.
 
