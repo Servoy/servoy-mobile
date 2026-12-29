@@ -126,14 +126,19 @@ ant build_mobile_in_developer
 
 ### Tests
 
-#### Running tests (GWT unit tests, `GWTTestCase`)
+#### Running tests (JUnit Jupiter and GWT unit tests)
 
-Java unit tests for `client.*` code are `GWTTestCase` tests (JUnit 3 style `testXxx` methods, run in
-HtmlUnit by `gwt-maven-plugin:test`). They live in `servoy_mobile/src/test/java`, in the same package as the
-class under test, and use the test module `com.servoy.mobile.MobileClientTest`
-(`src/test/java/com/servoy/mobile/MobileClientTest.gwt.xml`). That module does **not** inherit `MobileClient`,
-so the app entry point does not boot inside the tests. Name new tests `*Test.java`. A test can subclass
-`MobileClient` (without calling `initialize()`) to stub `getI18nProvider()`, see `TagStringConvertorTest`.
+Java unit tests live in `servoy_mobile/src/test/java`, in the same package as the class under test.
+
+- **Default: JUnit Jupiter + Mockito, on the JVM** (surefire, selected by `@Test`, any class name ending in `Test`).
+  Use it for every class whose collaborators can be mocked, see `TagStringConvertorTest` (mocks `MobileClient` and
+  `SolutionI18nProvider`).
+- **Only when the code under test needs a native JavaScript object** (`JavaScriptObject.createObject()`, JSNI):
+  a `GWTTestCase` (JUnit 3 style `testXxx` methods, run in HtmlUnit by `gwt-maven-plugin:test`). `GWTTestCase` cannot
+  run under Jupiter and the plugin selects its classes by file name, so the class name must end in `GwtTest`
+  (see `SolutionI18nProviderGwtTest`). These tests use the module `com.servoy.mobile.MobileClientTest`
+  (`src/test/java/com/servoy/mobile/MobileClientTest.gwt.xml`), which does **not** inherit `MobileClient`, so the app
+  entry point does not boot inside the tests.
 
 ```bash
 # Jenkins / normal build (default not_dev profile): the tests run in the `test` phase of `mvn install`.
@@ -144,8 +149,9 @@ mvn -B install
 mvn -B -Pgwttest test -pl :servoy_mobile
 ```
 
-- The default `not_dev` profile (used by Jenkins, `goals=install`) runs them: it adds test-scope JUnit 4.13.2,
-  binds `gwt:test` (htmlunit mode) to the `test` phase and skips surefire, which cannot run `GWTTestCase`.
+- The default `not_dev` profile (used by Jenkins, `goals=install`) runs both kinds: it adds test-scope JUnit Jupiter,
+  Mockito and JUnit 4.13.2 (for `GWTTestCase`), runs surefire for the Jupiter tests and binds `gwt:test`
+  (htmlunit mode, `**/*GwtTest.java`) to the `test` phase.
   The JUnit XML lands in `target/surefire-reports/`, where the Jenkins `junit` step reads it.
 - The `gwttest` profile is the same setup for local use: it takes the `servoy_base` sources from the sibling
   checkout, like `-Pgwtcompile`. Naming a profile explicitly switches `not_dev` off, so do not combine them.
@@ -351,7 +357,7 @@ JS-unit stack traces map back to solution methods.
    `mvn -Pgwtcompile compile`), or `ant gwtc`. GWT compilation is the primary safety net —
    pure-Java changes can still fail GWT compilation due to unsupported JRE features. Do not
    rely on Eclipse's m2e to run this (see the build dependency note above).
-5. Add or extend a `GWTTestCase` unit test for converter logic (see "Running tests") and run it with
+5. Add or extend a JUnit Jupiter unit test for converter logic (see "Running tests") and run it with
    `mvn -B -Pgwttest test -pl :servoy_mobile`.
 
 ## Working inside the Eclipse workspace
@@ -392,8 +398,8 @@ The built-in `edit`/`write` are acceptable only for files NOT inside any Eclipse
 (repo-root docs, CI YAML, `opencode.json`, shell scripts). When in doubt, use `eclipse-coder`.
 
 > Note: this project is a **GWT module**, not an Eclipse plugin, and its tests run through
-> `GWTTestCase` (`mvn -Pgwttest test`, see "Tests") or the GWT/JSUnit exporter flow (not plain
-> JUnit/surefire). The Eclipse test-runner and PDE-plugin-test MCP tools do **not** apply here — use
+> Maven (`mvn -Pgwttest test`, see "Tests": JUnit Jupiter by surefire, `GWTTestCase` by gwt:test) or the
+> GWT/JSUnit exporter flow. The Eclipse test-runner and PDE-plugin-test MCP tools do **not** apply here — use
 > the command-line `mvn -Pgwttest test` (or `mvn install`) plus a GWT compile (command-line
 > `mvn install -Pgwtcompile` or `ant gwtc`) as the verification steps instead. See the build
 > dependency note under "Maven profiles" for why this must be run via the `bash` tool rather

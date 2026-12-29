@@ -127,6 +127,18 @@
                     <version>4.13.2</version>
                     <scope>test</scope>
                 </dependency>
+                <dependency>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter</artifactId>
+                    <version>6.0.3</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-core</artifactId>
+                    <version>5.25.0</version>
+                    <scope>test</scope>
+                </dependency>
             </dependencies>
             <build>
                 <plugins>
@@ -148,13 +160,10 @@
                         </executions>
                     </plugin>
                     <plugin>
-                        <!-- GWTTestCase needs the source roots on the classpath, which only gwt:test provides -->
+                        <!-- surefire runs the JUnit Jupiter tests (selected by @Test); the GWTTestCase classes (JUnit 3/4) are left to gwt:test -->
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <version>3.5.4</version>
-                        <configuration>
-                            <skip>true</skip>
-                        </configuration>
                     </plugin>
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
@@ -171,7 +180,8 @@
                         </executions>
                         <configuration>
                             <mode>htmlunit</mode>
-                            <includes>**/*Test.java</includes>
+                            <!-- GWTTestCase needs the source roots on the classpath, which only gwt:test provides; the plugin selects by file name, so only *GwtTest.java -->
+                            <includes>**/*GwtTest.java</includes>
                             <testTimeOut>300</testTimeOut>
                             <extraJvmArgs>-Xmx1024m --add-opens java.base/java.lang=ALL-UNNAMED</extraJvmArgs>
                         </configuration>
@@ -193,6 +203,18 @@
                     <groupId>junit</groupId>
                     <artifactId>junit</artifactId>
                     <version>4.13.2</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter</artifactId>
+                    <version>6.0.3</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-core</artifactId>
+                    <version>5.25.0</version>
                     <scope>test</scope>
                 </dependency>
             </dependencies>
@@ -257,13 +279,10 @@
                         </executions>
                     </plugin>
                     <plugin>
-                        <!-- GWTTestCase can't run under plain surefire (it needs the source roots on the classpath, which only gwt:test provides) -->
+                        <!-- surefire runs the JUnit Jupiter tests (selected by @Test); the GWTTestCase classes (JUnit 3/4) are left to gwt:test -->
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <version>3.5.4</version>
-                        <configuration>
-                            <skip>true</skip>
-                        </configuration>
                     </plugin>
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
@@ -284,7 +303,8 @@
                                 </goals>
                                 <configuration>
                                     <mode>htmlunit</mode>
-                                    <includes>**/*Test.java</includes>
+                                    <!-- GWTTestCase needs the source roots on the classpath, which only gwt:test provides; the plugin selects by file name, so only *GwtTest.java -->
+                                    <includes>**/*GwtTest.java</includes>
                                     <testTimeOut>300</testTimeOut>
                                     <extraJvmArgs>-Xmx1024m --add-opens java.base/java.lang=ALL-UNNAMED</extraJvmArgs>
                                 </configuration>
