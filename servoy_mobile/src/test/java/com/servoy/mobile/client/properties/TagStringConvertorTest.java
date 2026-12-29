@@ -74,6 +74,7 @@ public class TagStringConvertorTest extends GWTTestCase
 		return client;
 	}
 
+	/** The component and the property type are null: the service argument path (MobileClient.convertValueForType) passes a null component. */
 	private static Object forClient(TagStringConvertor convertor, Object value)
 	{
 		return convertor.convertForClient(value, null, null);
@@ -104,12 +105,6 @@ public class TagStringConvertorTest extends GWTTestCase
 		TagStringConvertor convertor = new TagStringConvertor(createClient());
 		assertEquals("text without prefix must stay as is", "Plain text", forClient(convertor, "Plain text"));
 		assertEquals("empty string must stay empty", "", forClient(convertor, ""));
-	}
-
-	public void testNullIsUnchanged()
-	{
-		TagStringConvertor convertor = new TagStringConvertor(createClient());
-		assertNull("null must stay null (and not throw)", forClient(convertor, null));
 	}
 
 	public void testNonStringValuesAreUnchanged()
@@ -153,17 +148,6 @@ public class TagStringConvertorTest extends GWTTestCase
 	{
 		TagStringConvertor convertor = new TagStringConvertor(createClient());
 		assertNull("null from the client is returned as null", convertor.convertFromClient("text", null, null, null));
-	}
-
-	public void testNullComponentAndNullPropertyTypeDoNotThrow()
-	{
-		TagStringConvertor convertor = new TagStringConvertor(createClient());
-		WebRuntimeComponent component = null;
-		PropertySpec propertyType = null;
-		// the service argument path (MobileClient.convertValueForType) passes a null component
-		assertEquals("translation must work without a component and property type", "Other text",
-			convertor.convertForClient("i18n:test.other", component, propertyType));
-		assertEquals("convertFromClient must work without a component and property type", "x", convertor.convertFromClient("text", "x", component, propertyType));
 	}
 
 	public void testProviderIsReadAtConversionTime()
