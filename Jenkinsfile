@@ -12,7 +12,7 @@ pipeline {
             genericVariables: [
                 [key: 'ref', value: '$.ref']
             ],
-            token: 'servoy-mobile',
+            tokenCredentialId: 'gwt-token-servoy-mobile',
             regexpFilterText: '$ref',
             regexpFilterExpression: "^refs/heads/${env.BRANCH}\$"
         )
