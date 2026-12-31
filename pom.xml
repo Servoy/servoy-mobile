@@ -78,6 +78,5 @@
 	</build>
 	<modules>
 		<module>servoy_mobile</module>
-		<module>servoy_mobile_jsunit</module>
 	</modules>
 </project>
