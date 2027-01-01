@@ -362,40 +362,7 @@ JS-unit stack traces map back to solution methods.
 
 ## Working inside the Eclipse workspace
 
-This repo lives in a complex, multi-project Eclipse environment. **Always prioritize
-Eclipse-specific MCP/PDE tools** over generic command-line or filesystem tools so the Eclipse
-index, builder, and classpath stay in sync.
-
-**⚠️ Everything runs through Code Mode.** The Eclipse MCP servers (`eclipse-coder`, `eclipse-ide`,
-`eclipse-git`, `eclipse-pde`, `eclipse-runner`, `eclipse-context`) and the other MCP tools
-(`memory`, `time`) are exposed **only through Code Mode** — there is no direct top-level tool.
-Call every one from inside the **`execute`** tool using bracket notation, e.g.
-`await tools["eclipse-coder"].replaceString({ ... })` or
-`await tools["eclipse-ide"].getCompilationErrors({ ... })`. **NEVER** call them as plain tools
-(`eclipse-coder_replaceString`, `eclipse-ide_getCompilationErrors`, `tools.eclipse_ide...`) —
-those names do not exist in Code Mode and the call fails with *"No tool named ... is currently
-available."* When that happens, **do not fall back to the built-in `edit`/`write`** — fix the
-call by wrapping it in `execute` with the bracket form. If a tool is not shown, find it with
-`search(...)` inside an `execute` script (synchronous — no `await`). The only tools called
-directly are the built-in `read`, `grep`, `glob`, and `shell`.
-
-**Every file inside an Eclipse workspace project MUST be edited through `eclipse-coder`**, never
-the built-in `edit`/`write` (they write behind Eclipse's back and desync the editor, JDT model
-and undo history). This is a hard rule.
-
-- **File reading**: `tools["eclipse-ide"].readProjectResource` (plus `getSource`,
-  `getFilteredSource`, `getMethodSource`, `getClassOutline`) instead of the generic `read` tool.
-- **File writing & creating**: `tools["eclipse-coder"].createFile` or `replaceFileContent`
-  instead of the generic `write` tool.
-- **File editing**: `tools["eclipse-coder"].applyPatch`, `insertIntoFile`, `replaceString`,
-  `applyTextEdits`, or `deleteLinesInFile` instead of the generic `edit` tool.
-- **File / class searching**: `tools["eclipse-ide"].fileSearch`, `fileSearchRegExp`, or
-  `findFiles` instead of generic `grep` / `glob`.
-- **Git operations**: `tools["eclipse-git"]` (`gitStatus`, `gitDiff`, `gitCommit`, …) instead of
-  shell `git` commands.
-
-The built-in `edit`/`write` are acceptable only for files NOT inside any Eclipse project
-(repo-root docs, CI YAML, `opencode.json`, shell scripts). When in doubt, use `eclipse-coder`.
+Eclipse MCP tool rules (Code Mode via `execute`, studying Java with the JDT tools, `eclipse-coder` for writes, compile and quick-fix loop, `eclipse-git` usage, build/log/console, running tests, navigation): `servoy-eclipse/opencode_instructions/eclipse-tools.md`, loaded via `/install-skills`; read it if it is not in your instructions. What follows is specific to this repo.
 
 > Note: this project is a **GWT module**, not an Eclipse plugin, and its tests run through
 > Maven (`mvn -Pgwttest test`, see "Tests": JUnit Jupiter by surefire, `GWTTestCase` by gwt:test) or the
@@ -427,13 +394,7 @@ or AI-assisted changes must follow these rules:
 
 ## Post-modification compile & quick-fix loop
 
-After any code change made through the Eclipse MCP tools, run this self-verification loop:
-
-1. **Check for errors**: call `tools["eclipse-ide"].getCompilationErrors(...)` (via `execute`) to inspect the build state.
-2. **Review quick fixes**: if errors were introduced or found, look at the returned quick-fix list.
-3. **Apply quick fixes**: if a fix is applicable and safe, apply it with
-   `tools["eclipse-ide"].executeQuickFix` using the corresponding `markerId` and `proposalIndex`.
-4. **Re-check**: verify compilation again to confirm the workspace is clean.
+After any code change made through the Eclipse MCP tools, run the compile and quick-fix loop from the shared Eclipse MCP rules (see "Working inside the Eclipse workspace").
 
 Because Eclipse's Java build does not exercise the GWT compiler, also run a GWT compile
 (`mvn install -Pgwtcompile` via the `bash` tool, or `ant gwtc`) for changes in `client.*` —
